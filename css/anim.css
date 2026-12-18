@@ -1,0 +1,68 @@
+/* Animaciones de scroll + ajustes móviles. Se carga después de styles.css */
+:root { --tp: 1; --pg: 0; }
+
+/* ---------- Barra de progreso lateral ---------- */
+.progress { position: fixed; top: 0; right: 0; width: 4px; height: 100vh; height: 100svh; z-index: 120; background: rgba(255,255,255,.08); pointer-events: none; }
+.progress::after { content: ""; position: absolute; inset: 0; background: var(--amber); transform-origin: top; transform: scaleY(var(--pg)); }
+
+/* ---------- Títulos por palabras ---------- */
+.js .wsplit .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.js .wsplit .w > span { display: inline-block; transform: translateY(110%); transition: transform .75s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--wi) * 55ms); }
+.js .wsplit.is-in .w > span { transform: none; }
+
+/* ---------- Línea de tiempo que se dibuja ---------- */
+.js .timeline::after { content: ""; position: absolute; background: var(--amber); left: 11px; top: 8px; bottom: 8px; width: 2px; transform-origin: top; transform: scaleY(var(--tp)); }
+.js .tl::before { transition: background .4s, box-shadow .4s; z-index: 1; }
+.js .tl:not(.is-on)::before { background: #2a343c; box-shadow: 0 0 0 2px #3a444c; }
+.js .tl .tl__y { transition: color .4s; }
+.js .tl:not(.is-on) .tl__y { color: #5c6872; }
+@media (min-width: 900px) {
+  .js .timeline::after { left: 0; right: 0; top: 11px; bottom: auto; width: auto; height: 2px; transform-origin: left; transform: scaleX(var(--tp)); }
+}
+
+/* ---------- Galería y lightbox ---------- */
+.gallery button { overflow: hidden; }
+.gallery button img { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.gallery button:hover img, .gallery button:focus-visible img { transform: scale(1.07); }
+dialog.lightbox { overflow: hidden; touch-action: pan-y; }
+#lbImg { transition: opacity .2s, transform .25s; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.lb__nav { position: absolute; top: 45%; width: 48px; height: 56px; border: 0; border-radius: 12px; background: rgba(15,19,22,.7); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; z-index: 2; }
+.lb__prev { left: .5rem; } .lb__next { right: .5rem; }
+
+/* ---------- Móvil: menú a pantalla completa ---------- */
+@media (max-width: 979px) {
+  .nav { display: flex; position: fixed; inset: 100% 0 auto 0; height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h)); padding: 1.5rem 1.4rem calc(5rem + env(safe-area-inset-bottom)); gap: 0; background: rgba(15,19,22,.98); overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity .3s, transform .3s, visibility 0s .3s; border: 0; }
+  .nav.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .3s; }
+  .nav a { font-family: var(--font-head); font-size: clamp(1.9rem, 8vw, 2.6rem); text-transform: uppercase; letter-spacing: .03em; min-height: 56px; display: flex; align-items: center; padding: .6rem .2rem; opacity: 0; transform: translateX(-14px); transition: opacity .35s, transform .35s, color .2s; }
+  .nav.is-open a { opacity: 1; transform: none; }
+  .nav.is-open a:nth-child(2) { transition-delay: .05s; } .nav.is-open a:nth-child(3) { transition-delay: .1s; } .nav.is-open a:nth-child(4) { transition-delay: .15s; } .nav.is-open a:nth-child(5) { transition-delay: .2s; } .nav.is-open a:nth-child(6) { transition-delay: .25s; }
+  .nav .nav__cta { margin-top: 1.4rem; border: 2px solid var(--amber); border-radius: 14px; color: var(--amber); font-family: var(--font-body); font-size: 1.1rem; text-transform: none; letter-spacing: 0; font-weight: 700; justify-content: center; }
+  body.menu-open { overflow: hidden; }
+}
+@media (min-width: 980px) { .nav .nav__cta { display: none; } }
+
+/* ---------- Móvil: barra inferior Llamar / WhatsApp ---------- */
+.fab a span { display: none; }
+@media (max-width: 899px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .fab { left: 0; right: 0; bottom: 0; flex-direction: row; gap: .6rem; padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); background: rgba(15,19,22,.95); backdrop-filter: blur(8px); border-top: 1px solid rgba(255,255,255,.1); }
+  .fab a { flex: 1; width: auto; height: 52px; border-radius: 14px; display: flex; gap: .55rem; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; box-shadow: none; }
+  .fab a span { display: inline; }
+  .fab .call { display: flex; }
+  .cookies { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+input, select, textarea { font-size: 16px; }
+
+/* ---------- Movimiento reducido: todo visible y estático ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .js .wsplit .w > span { transform: none; }
+}
+
+/* Objetivos táctiles ≥ 44 px en móvil */
+@media (max-width: 899px) {
+  .footer a, .footer .linkbtn, .link, .info a, .legal-mini a, .brand { display: inline-flex; align-items: center; min-height: 44px; }
+  .info a { display: inline-flex; }
+}
+@media (max-width: 899px) { .map a, .check .linkbtn { display: inline-flex; align-items: center; min-height: 44px; } }
+
+.fab .wa { color: #0f1316; }

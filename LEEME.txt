@@ -1,0 +1,35 @@
+LANDING SONDEOS Y PERFORACIONES JAREN S.L.
+Subir toda la carpeta "site" al hosting (index.html en la raiz).
+
+NOVEDADES DE ESTA VERSION
+- Hero con video 3D de fondo (media/hero.mp4) y logotipo 3D girando (media/logo3d.webm, con transparencia).
+- Seccion "Un sondeo, paso a paso": simulacion 3D del camion de sondeo (media/sondeo.mp4) con capitulos.
+- Ticker animado, banda de cifras con brillo, tarjetas con imagen, galeria 3D y banda de contacto.
+- Se eliminaron las secciones "fijas" de scroll que dejaban huecos vacios. Todo fluye con scroll normal.
+- Si una foto real de jarensl.com no carga, se muestra automaticamente una recreacion 3D (no quedan huecos).
+
+ARCHIVOS 3D (Blender 5.x)
+- Documents\Jaren_Camion\camion_sondeos.blend : escena del camion y el sondeo (se renderiza con media\work\render_job.py)
+- site\media\work\logo3d.blend y logo3d.py : logotipo 3D (genera el turntable logo3d.webm)
+- site\media\work\frames : fotogramas del video (se pueden borrar al subir la web: carpeta "work" NO hace falta en el hosting)
+
+PENDIENTE DE CONFIRMAR (buscar "PENDIENTE" en index.html)
+- Localidad y codigo postal (direccion, JSON-LD, mapa en js/main.js -> MAP_QUERY)
+- CIF y datos del Registro Mercantil (aviso legal, privacidad, pie)
+- Certificaciones reales (ISO, etc.) en el bloque "Seguridad y calidad"
+- Fotos reales en alta resolucion: guardarlas en img/ y cambiar las rutas (ahora enlazan a jarensl.com)
+- Imagen para redes: media/og-jaren.jpg (1200x630) ya incluida; confirmar dominio en las metaetiquetas og:
+- Formulario: pegar URL de Formspree/Getform en FORM_ENDPOINT (js/main.js). Vacio = abre el correo.
+- Google Analytics: GA_ID en js/main.js (solo carga con consentimiento)
+- Textos legales: son una base, revisarlos con su asesor.
+- El render del video continua en segundo plano hasta el fotograma 900; al terminar, ejecutar media\work\encode_film.sh para ampliar sondeo.mp4 a los 37 s completos.
+
+--- ACTUALIZACION ---
+- media/sondeo.mp4 y hero.mp4: nueva animacion 3D (camion blanco, mastil, 5 camaras dron, ~25 s).
+- media/logo3d.webm/png: logo 3D girando (relieve dorado).
+- media/avatar/*.webp: avatar "guia" animado (idle, walk, talk, think, wave, point). Codigo: js/guia.js, css/avatar.css.
+- Imagenes gal-*, reel-*, svc-*, eq-*, og-jaren: fotogramas de la nueva animacion.
+- Modelos Blender y scripts: media/work/ (avatar.py, pro_scene.py, logo3d.py).
+- Guia interactivo (js/guia.js): clic en el personaje = menu de preguntas; botones para ir a cada seccion, llamar, WhatsApp; "Visita guiada" automatica; voz opcional (boton altavoz); Esc cierra.
+- Efectos visuales (css/fx.css, js/fx.js): indicador de profundidad al hacer scroll, brillo y relieve en tarjetas, botones con destello y magneticos, cabecera que se oculta al bajar, menu con seccion activa, polvo en la portada, logo 3D que sigue al raton, estratos animados en secciones oscuras.
+- Nuevas secciones: #terreno (excavacion por capas con scroll), #giro (camion 360 con 72 imagenes en media/giro), #cobertura (mapa Espana-Portugal con base en Zaragoza). Codigo: css/extra.css, js/extra.js.

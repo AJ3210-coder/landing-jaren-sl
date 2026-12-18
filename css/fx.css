@@ -1,0 +1,37 @@
+/* Efectos visuales extra (fx.js). Todo se desactiva con "reducir movimiento". */
+/* --- Indicador de profundidad (acompaña a la barra de progreso) --- */
+#depth{position:fixed;right:8px;top:0;z-index:119;pointer-events:none;transform:translateY(calc(76px + var(--pg,0)*(100vh - 76px - 56px)));will-change:transform}
+#depth .d__tag{display:flex;align-items:center;gap:.4rem;background:#0f1316;color:#f4f1ea;border:1px solid rgba(242,161,0,.6);border-radius:999px;padding:.28rem .6rem .28rem .45rem;font:700 .68rem/1 Inter,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}
+#depth .d__tag::before{content:"";width:10px;height:10px;border-radius:2px;background:linear-gradient(135deg,#f2a100,#b86a00);transform:rotate(45deg)}
+#depth b{color:#f2a100;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+#depth small{font:600 .6rem/1 Inter;color:#9aa3a9;text-transform:uppercase;letter-spacing:.1em}
+.progress{width:5px}
+.progress::before{content:"";position:absolute;inset:0;background:linear-gradient(#d9c9a3 0 12%,#b98b52 12% 30%,#8a6a3e 30% 52%,#6d6a62 52% 74%,#44484d 74%);opacity:.28}
+/* --- Tarjetas: brillo que sigue al cursor + relieve --- */
+.fx-card{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .3s}
+.fx-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(242,161,0,.16),transparent 65%)}
+.fx-card:hover::after{opacity:1}
+.fx-card:hover{box-shadow:0 22px 44px -18px rgba(15,19,22,.45),0 0 0 1px rgba(242,161,0,.35)}
+/* --- Botones: brillo que cruza --- */
+.btn--primary{position:relative;overflow:hidden;will-change:transform}
+.btn--primary::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:fxShine 4.8s ease-in-out 1.5s infinite;pointer-events:none}
+@keyframes fxShine{0%,70%{left:-60%}100%{left:130%}}
+/* --- Cabecera que se oculta al bajar --- */
+.header{transition:transform .35s cubic-bezier(.2,.7,.2,1),background .3s}
+.header.is-away{transform:translateY(-101%)}
+body.menu-open .header{transform:none}
+.nav a.is-active:not(.nav__cta){color:#f2a100;box-shadow:inset 0 -2px 0 #f2a100}
+/* --- Polvo en la portada --- */
+#fxDust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:screen}
+/* --- Logo 3D que sigue al ratón --- */
+.fx-par{transition:transform .25s ease-out;transform:translate3d(var(--px,0),var(--py,0),0) rotate(var(--pr,0deg))}
+/* --- Estratos en secciones oscuras --- */
+.section--dark{position:relative;isolation:isolate}
+.section--dark::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;background:repeating-linear-gradient(176deg,transparent 0 46px,rgba(255,255,255,.028) 46px 47px,transparent 47px 112px,rgba(242,161,0,.035) 112px 113px);animation:fxStrata 40s linear infinite}
+@keyframes fxStrata{to{background-position:0 226px}}
+/* --- Entrada escalonada de rejillas --- */
+.fx-stag>*{transition-delay:calc(var(--i,0)*70ms)!important}
+@media (max-width:700px){#depth small,#depth .d__tag span{display:none}#depth{right:6px}}
+@media (hover:none){.fx-card{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.btn--primary::before,.section--dark::before{animation:none}.fx-card,.fx-par{transform:none!important}#fxDust{display:none}}
+@media print{#depth,#fxDust{display:none}}

@@ -1,0 +1,142 @@
+/* Avatar guía: camina por la página y explica cada sección. Sin librerías. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var base = 'media/avatar/';
+  var CLIPS = ['idle', 'walk', 'talk', 'think', 'wave', 'point'];
+  var WALK_FACES_RIGHT = true;       // el clip "walk" mira hacia la derecha
+  var TIPS = {
+    inicio:    { clip: 'wave',  t: 'Bienvenido. Soy su guía en Sondeos y Perforaciones Jarén. Le acompaño por la web y le cuento lo que hacemos.' },
+    servicios: { clip: 'talk',  t: 'Tres especialidades: geotecnia (desde 1987), medio ambiente (desde 1994) y cimentación y recalce. Los mismos equipos y el mismo equipo técnico en todas.' },
+    proceso:   { clip: 'point', t: 'Aquí tiene un sondeo paso a paso en 3D. Pulse un paso y salto a esa escena del vídeo.' },
+    terreno:   { clip: 'point', t: 'Baje despacio: la sonda desciende por las capas del terreno y le voy diciendo qué ensayo hacemos en cada una.' },
+    giro:      { clip: 'talk',  t: 'Arrastre el equipo para girarlo y verlo desde todos los lados, o pulse una vista.' },
+    cobertura: { clip: 'point', t: 'Nuestra base está en Zaragoza y los equipos llegan a cualquier punto de España y Portugal.' },
+    medios:    { clip: 'think', t: 'Cinco equipos propios: cuatro sobre camión y uno sobre orugas de goma, para llegar a cualquier punto de España y Portugal.' },
+    proyectos: { clip: 'talk',  t: 'Hemos trabajado en presas, canales, carreteras, edificación, la Alta Velocidad y estaciones de servicio. Mire la galería de trabajos.' },
+    'por-que': { clip: 'think', t: 'Más de tres décadas de experiencia, equipo técnico cualificado y atención directa, sin compromiso.' },
+    nosotros:  { clip: 'talk',  t: 'Nacimos en 1987 con sondeos geotécnicos; en 1994 nos especializamos en medio ambiente y en 2008 sumamos recalces y micropilotes.' },
+    contacto:  { clip: 'point', t: '¿Hablamos de su obra? Llámenos al <a href="tel:+34976518421">976 51 84 21</a> o escríbanos por WhatsApp.' }
+  };
+  var ORDER = ['inicio', 'servicios', 'proceso', 'terreno', 'medios', 'giro', 'proyectos', 'cobertura', 'por-que', 'nosotros', 'contacto'];
+  var EXTRA = ['Sondeos a testigo continuo y con el sistema SIN CAT.', 'Hacemos ensayos SPT, DPSH, Lugeon y Lefranc, en el propio terreno.', 'Instalamos piezómetros de 2", 3" y 4".', 'Ejecutamos micropilotes para recalzar y cimentar.'];
+
+  var el = document.createElement('div');
+  el.id = 'guia'; el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Guía de la web');
+  el.innerHTML = '<div class="guia__bubble" id="guiaBubble" role="status" aria-live="polite"><b>Su guía<button class="guia__snd" id="guiaSnd" type="button" aria-pressed="false" aria-label="Activar voz" title="Activar voz">🔇</button></b><span id="guiaTxt"></span><div class="guia__acts" id="guiaActs"></div></div><span class="guia__shadow"></span>' +
+    '<img class="guia__img" id="guiaImg" alt="Guía animado de Sondeos y Perforaciones Jarén" width="400" height="600" draggable="false"><button class="guia__x" type="button" aria-label="Ocultar guía">×</button>';
+  var tab = document.createElement('button');
+  tab.id = 'guiaTab'; tab.type = 'button'; tab.hidden = true; tab.textContent = 'Mostrar guía';
+  document.body.appendChild(el); document.body.appendChild(tab);
+  var acts = el.querySelector('#guiaActs'), snd = el.querySelector('#guiaSnd'), img = el.querySelector('#guiaImg'), bub = el.querySelector('#guiaBubble'), txt = el.querySelector('#guiaTxt'), xb = el.querySelector('.guia__x');
+  img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', 'Abrir el menú de preguntas del guía');
+  var cache = {}; CLIPS.forEach(function (c) { var i = new Image(); i.src = base + c + '.webp?v=2'; cache[c] = i; });
+  function setClip(c) { var s = base + c + '.webp?v=2'; if (img.getAttribute('src') !== s) img.src = s; }
+
+  var curX = 14, side = 'left', busy = false, cur = '', hideT = 0, hidden = false;
+  try { hidden = sessionStorage.getItem('guiaOff') === '1'; } catch (e) {}
+  function gw() { return el.getBoundingClientRect().width || 150; }
+  function xFor(s) { return s === 'left' ? 14 : Math.max(14, innerWidth - gw() - 14); }
+  function place(x) { curX = x; el.style.setProperty('--gx', x + 'px'); }
+  var pinned = false, voiceOn = false, tour = null;
+  try { voiceOn = sessionStorage.getItem('guiaVoz') === '1'; } catch (e) {}
+  function paintSnd() { snd.textContent = voiceOn ? '🔊' : '🔇'; snd.setAttribute('aria-pressed', voiceOn); snd.title = snd.ariaLabel = voiceOn ? 'Desactivar voz' : 'Activar voz'; }
+  paintSnd();
+  snd.addEventListener('click', function () { voiceOn = !voiceOn; paintSnd(); try { sessionStorage.setItem('guiaVoz', voiceOn ? '1' : '0'); } catch (e) {} if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); });
+  function speak(t) {
+    if (!voiceOn || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, '')); u.lang = 'es-ES'; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
+  }
+  function btn(label, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = 'guia__b' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', fn); return b; }
+  function link(label, href, cls, ext) { var a = document.createElement('a'); a.className = 'guia__b ' + (cls || ''); a.href = href; a.textContent = label; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } return a; }
+  var tw = 0;
+  function say(t, sec, actions, keep) {
+    clearTimeout(hideT); clearInterval(tw); acts.innerHTML = '';
+    bub.classList.add('is-on'); speak(t);
+    var plain = t.replace(/<[^>]+>/g, ''), hasTag = t !== plain;
+    if (hasTag || reduce) txt.innerHTML = t; else {          // efecto de escritura
+      var n = 0; txt.textContent = '';
+      tw = setInterval(function () { n += 2; txt.textContent = plain.slice(0, n); if (n >= plain.length) { clearInterval(tw); txt.textContent = plain; } }, 22);
+    }
+    (actions || []).forEach(function (a) { acts.appendChild(a); });
+    if (keep || pinned) return;
+    hideT = setTimeout(function () { bub.classList.remove('is-on'); if (!busy && !pinned) setClip('idle'); }, Math.max(7000, (sec || 0) * 1000, t.length * 75));
+  }
+  function scrollTo(id) { var e = document.getElementById(id); if (!e) return; e.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  var WA = 'https://wa.me/34608632122?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20sus%20servicios.';
+  var QA = [
+    { q: '¿Qué servicios ofrecen?', clip: 'talk', a: 'Sondeos geotécnicos y a testigo continuo, ensayos en el terreno (SPT, DPSH, Lugeon, Lefranc), piezómetros, medio ambiente, y micropilotes para recalce y cimentación.', go: ['Ver servicios', 'servicios'] },
+    { q: '¿Cómo es un sondeo?', clip: 'point', a: 'Llegamos con el equipo, perforamos a rotación, extraemos el testigo, hacemos ensayos y dejamos el piezómetro. Se lo enseño en 3D: elija un paso y salto a esa escena.', go: ['Ver la simulación', 'proceso'] },
+    { q: '¿Dónde trabajan?', clip: 'point', a: 'Tenemos la base en Zaragoza y llegamos a cualquier punto de España y Portugal.', go: ['Ver el mapa', 'cobertura'] },
+    { q: '¿Qué equipos tienen?', clip: 'think', a: 'Cinco equipos propios: cuatro sobre camión y uno sobre orugas de goma, para llegar a cualquier punto de España y Portugal.', go: ['Ver los equipos', 'medios'] },
+    { q: '¿Qué obras han hecho?', clip: 'talk', a: 'Presas, canales, carreteras, edificación, Alta Velocidad y estaciones de servicio. Tiene una galería con trabajos reales.', go: ['Ver proyectos', 'proyectos'] },
+    { q: '¿Desde cuándo trabajan?', clip: 'wave', a: 'Desde 1987. En 1994 nos especializamos en medio ambiente y en 2008 sumamos recalces y micropilotes.', go: ['Conózcanos', 'nosotros'] },
+    { q: 'Quiero un presupuesto', clip: 'point', a: 'Sin compromiso. Llámenos al <a href="tel:+34976518421">976 51 84 21</a>, escríbanos por WhatsApp o rellene el formulario.', go: ['Ir al formulario', 'contacto'], contact: true }
+  ];
+  function menu() {
+    pinned = true; stopTour(); setClip('talk');
+    say('¿En qué puedo ayudarle? Elija una pregunta:', 0, QA.map(function (it) { return btn(it.q, function () { answer(it); }, 'guia__q'); }).concat([btn('🧭 Visita guiada', startTour, 'guia__b--alt'), btn('Cerrar', closeMenu, 'guia__b--ghost')]), true);
+  }
+  function answer(it) {
+    pinned = true; setClip(it.clip);
+    var a = [btn(it.go[0], function () { scrollTo(it.go[1]); }, 'guia__b--go')];
+    if (it.contact) { a.push(link('Llamar', 'tel:+34976518421', 'guia__b--alt')); a.push(link('WhatsApp', WA, 'guia__b--wa', true)); }
+    a.push(btn('Otra pregunta', menu, 'guia__b--ghost'));
+    say(it.a, 0, a, true);
+  }
+  function closeMenu() { pinned = false; stopTour(); bub.classList.remove('is-on'); acts.innerHTML = ''; setClip('idle'); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  function stopTour() { if (tour) { clearTimeout(tour.t); tour = null; } }
+  function startTour() {
+    stopTour(); pinned = false; var i = 0; tour = { t: 0 };
+    (function next() {
+      if (!tour) return;
+      if (i >= ORDER.length) { tour = null; setClip('wave'); say('Eso es todo. ¿Quiere que le ayude con algo más?', 0, [btn('Preguntar', menu), btn('Cerrar', closeMenu, 'guia__b--ghost')]); return; }
+      var id = ORDER[i++]; scrollTo(id);
+      tour.t = setTimeout(function () { cur = ''; goTo(id, true); tour && (tour.t = setTimeout(next, Math.max(8500, TIPS[id].t.length * 85))); }, 1300);
+    })();
+    acts.innerHTML = '';
+  }
+  function arrive(id) {
+    busy = false; var tip = TIPS[id]; if (!tip) return;
+    el.classList.toggle('is-right', side === 'right');
+    el.classList.toggle('is-flip', side === 'right');   // mira hacia el centro de la página
+    setClip(tip.clip); say(tip.t, 0, tour ? [btn('Detener visita', function () { stopTour(); closeMenu(); }, 'guia__b--ghost')] : [btn('💬 Preguntar', menu)]);
+  }
+  function goTo(id, force) {
+    if (hidden || !TIPS[id] || id === cur || (pinned && !force)) return; cur = id;
+    var want = (ORDER.indexOf(id) % 2 === 0) ? 'left' : 'right';
+    bub.classList.remove('is-on'); clearTimeout(hideT);
+    if (want === side || reduce) { side = want; place(xFor(side)); arrive(id); return; }
+    var from = curX, to = xFor(want), dist = Math.abs(to - from), dur = Math.max(650, dist / 0.55);
+    busy = true; side = want; el.classList.remove('is-right');
+    var goingRight = to > from; el.classList.toggle('is-flip', WALK_FACES_RIGHT ? !goingRight : goingRight);
+    setClip('walk');
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      place(from + (to - from) * e);
+      if (k < 1 && !hidden) requestAnimationFrame(step); else arrive(id);
+    })(t0);
+  }
+  var seen = {};
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) seen[e.target.id] = e.intersectionRatio; else delete seen[e.target.id]; });
+      var best = null, bv = 0; for (var k in seen) if (seen[k] >= bv) { bv = seen[k]; best = k; }
+      if (best) goTo(best);
+    }, { rootMargin: '-35% 0px -35% 0px', threshold: [0, .1, .5] });
+    ORDER.forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+  }
+  var ei = 0;
+  img.addEventListener('click', function () { if (!busy) menu(); });
+  img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!busy) menu(); } });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && (pinned || tour)) closeMenu(); });
+  function hide() { closeMenu(); hidden = true; el.hidden = true; tab.hidden = false; try { sessionStorage.setItem('guiaOff', '1'); } catch (e) {} }
+  function show() { hidden = false; el.hidden = false; tab.hidden = true; cur = ''; try { sessionStorage.removeItem('guiaOff'); } catch (e) {} place(xFor(side)); var id = ORDER.filter(function (k) { var s = document.getElementById(k); if (!s) return false; var r = s.getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; })[0] || 'inicio'; goTo(id); }
+  xb.addEventListener('click', hide); tab.addEventListener('click', show);
+  addEventListener('resize', function () { if (!busy) place(xFor(side)); });
+  // arranque: aparece caminando desde fuera de la pantalla tras cargar
+  setClip('idle'); place(14);
+  if (hidden) { el.hidden = true; tab.hidden = false; return; }
+  setTimeout(function () { goTo('inicio'); }, reduce ? 300 : 900);
+})();
